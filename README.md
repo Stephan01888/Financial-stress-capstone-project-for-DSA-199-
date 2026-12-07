@@ -1,61 +1,107 @@
-﻿# Financial Stress Prediction
+# Financial Stress Prediction Capstone
 
-A machine learning capstone project that uses six months of mobile money transaction history to predict whether a customer is likely to experience liquidity stress in the next 30 days.
+## Assignment objective
 
-## Problem
+Build a machine-learning model that predicts whether a customer snapshot is likely to experience liquidity stress within the next 30 days, using six months of mobile-money transaction history.
 
-Mobile money transactions can contain early behavioural signals of financial pressure. This project explores whether transaction patterns, customer profiles, activity, and account balances can help identify customers at risk of near-term liquidity stress.
+The target column is `liquidity_stress_next_30d`:
+- `1`: liquidity stress within the next 30 days.
+- `0`: no liquidity stress within the next 30 days.
 
-## Repository contents
+The assignment evaluates predictions using:
+- Log Loss: 60%.
+- ROC-AUC: 40%.
+
+The exact formula for combining the two metrics is not specified in the supplied brief. The project therefore reports both metrics separately.
+
+## Dataset
 
 | File | Description |
 |---|---|
-| Train (1).csv | Training dataset, including the target column liquidity_stress_next_30d. |
-| Test.csv | Test dataset without the target column. |
-| data_dictionary.csv | Feature names, data types, feature groups, and descriptions. |
-| project description.txt | Original capstone challenge brief and evaluation criteria. |
+| `Train (1).csv` | Labelled training data |
+| `Test.csv` | Unlabelled data for final predictions |
+| `data_dictionary.csv` | Column definitions and feature descriptions |
+| `project description.txt` | Original assignment brief |
 
-## Target variable
+The training data contains 40,000 rows and 184 columns. The test data contains 30,000 rows and 183 columns. The target is present only in the training data. M1 is the most recent month and M6 is the oldest month.
 
-liquidity_stress_next_30d is a binary classification target:
-- 1: liquidity stress in the next 30 days.
-- 0: no liquidity stress in the next 30 days.
+## Project structure
 
-The feature set includes customer profile attributes, activity rates, and six months of mobile money behaviour, including paybill and merchant payments, bank transfers, peer-to-peer transfers, deposits, withdrawals, and average daily balances.
+```text
+financial stress/
+├── notebooks/
+│   ├── 01_data_understanding.ipynb
+│   ├── 02_exploratory_data_analysis.ipynb
+│   ├── 03_feature_engineering_and_baseline.ipynb
+│   └── 04_cross_validation.ipynb
+├── reports/
+│   ├── 01_data_understanding.md
+│   ├── 02_exploratory_data_analysis.md
+│   ├── 03_baseline_modeling.md
+│   ├── 04_cross_validation.md
+│   ├── 03_baseline_metrics.csv
+│   ├── 03_validation_predictions.csv
+│   ├── 04_cross_validation_folds.csv
+│   └── 04_cross_validation_summary.csv
+├── scripts/
+│   ├── 01_profile_data.py
+│   ├── build_data_understanding_notebook.py
+│   ├── build_eda_notebook.py
+│   ├── build_baseline_notebook.py
+│   └── build_cv_notebook.py
+├── data_dictionary.csv
+├── project description.txt
+├── Test.csv
+├── Train (1).csv
+├── requirements.txt
+└── README.md
+```
 
-## Evaluation
+## Environment setup
 
-The challenge specifies two metrics:
-- **Log Loss (60%)**: evaluates the quality of predicted probabilities and penalises confident incorrect predictions.
-- **ROC-AUC (40%)**: evaluates how well the model ranks customers who experience liquidity stress above those who do not.
+Use Python 3.10 or later.
 
-Because Log Loss is probability-sensitive, calibration and leakage prevention matter, not just classification accuracy.
+### Windows PowerShell
 
-## Getting started
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m ipykernel install --user --name financial-stress-capstone --display-name "Python (Financial Stress Capstone)"
+```
 
-Create and activate a Python virtual environment, then install common data science packages:
+Open the notebooks folder in VS Code and select the `Python (Financial Stress Capstone)` kernel.
 
-    pip install pandas numpy matplotlib seaborn scikit-learn jupyter
+## Notebook sequence
 
-Load the datasets:
+1. **01 Data Understanding:** inspect the files, target, schema and data quality.
+2. **02 Exploratory Data Analysis:** examine transaction activity, transaction values, balances and descriptive target relationships.
+3. **03 Feature Engineering and Baseline:** create historical summary features and compare dummy, logistic regression and histogram gradient boosting baselines.
+4. **04 Cross-Validation:** compare logistic regression and histogram gradient boosting using five-fold stratified cross-validation.
 
-    import pandas as pd
-    train = pd.read_csv("Train (1).csv")
-    test = pd.read_csv("Test.csv")
-    print(train.shape)
-    print(test.shape)
-    print(train.head())
+The notebooks contain executed outputs and charts. The reports folder contains written summaries of the findings.
 
-## Suggested workflow
+## Current preliminary results
 
-1. Inspect dataset dimensions, data types, missing values, duplicates, and target distribution.
-2. Perform exploratory analysis of customer profiles and transaction behaviour.
-3. Establish a stratified validation strategy that reflects the competition's evaluation setup.
-4. Build a leakage-safe preprocessing and modelling pipeline.
-5. Compare baseline and stronger models using both Log Loss and ROC-AUC.
-6. Calibrate predicted probabilities where validation evidence supports it.
-7. Generate test-set probabilities and prepare the required submission format.
+Five-fold stratified cross-validation produced the following baseline results:
 
-## Responsible use
+| Model | Mean Log Loss | Mean ROC-AUC |
+|---|---:|---:|
+| Histogram gradient boosting | 0.25489 | 0.90276 |
+| Logistic regression | 0.32527 | 0.82734 |
 
-Financial-stress predictions should be treated as risk signals, not definitive judgments about a person. Any real-world use should include privacy safeguards, fairness checks, human oversight, and a process for customers to challenge or correct decisions. Confirm the dataset's license and redistribution permissions before using it outside the intended project.
+These are preliminary validation results, not final competition or deployment results. Further tuning, calibration checks, subgroup evaluation and final test prediction remain.
+
+## Important limitations and responsible use
+
+- The supplied data dictionary describes `ID` as a unique snapshot-entry identifier, not a persistent customer identifier. If multiple snapshots belong to the same customer, row-based validation may overestimate generalisation. This must be clarified with the assignment provider if possible.
+- `ID` is used for matching predictions and must not be used as a model feature.
+- Zero transaction counts and values can represent no activity; they are not automatically missing data.
+- Observed relationships are descriptive associations, not proof of causation.
+- Financial stress predictions should not be treated as definitive diagnoses or used for consequential customer decisions without appropriate human review, fairness assessment and validation.
+- Confirm the dataset's license and redistribution permissions before sharing the raw data outside the intended academic assignment.
+
+## Reproducibility
+
+The analysis scripts in `scripts/` generate the corresponding notebooks. Notebooks read the original CSV files without modifying them. The original assignment files should be preserved unchanged.

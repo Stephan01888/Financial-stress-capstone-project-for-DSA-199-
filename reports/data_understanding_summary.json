@@ -1,0 +1,25 @@
+{
+  "train_shape": [
+    40000,
+    184
+  ],
+  "test_shape": [
+    30000,
+    183
+  ],
+  "dictionary_shape": [
+    184,
+    4
+  ],
+  "target_counts": {
+    "0": 34000,
+    "1": 6000
+  },
+  "train_missing_cells": 0,
+  "test_missing_cells": 0,
+  "train_duplicate_rows": 0,
+  "test_duplicate_rows": 0,
+  "train_duplicate_ids": 0,
+  "test_duplicate_ids": 0,
+  "train_test_id_overlap": 0
+}
